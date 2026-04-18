@@ -2,6 +2,8 @@ export default function Home() {
   const openChatUrl =
     process.env.NEXT_PUBLIC_OPENCHAT_URL ?? "https://open.kakao.com/o/gHQWtKHh";
 
+  const submitFormUrl = process.env.NEXT_PUBLIC_SUBMIT_FORM_URL ?? null;
+
   const loopSteps = [
     "결과물 목표",
     "데일리 실행",
@@ -24,36 +26,29 @@ export default function Home() {
     {
       title: "실행 기록",
       description:
-        "매일 아주 짧게라도 ‘오늘 만든 것’을 남깁니다. 기록이 쌓이면 경쟁력이 되고, 끊기면 티가 납니다.",
-      examples: ["오늘 만든 것 3줄 + 링크", "이번 주 배포/PR/노션 링크 제출"],
+        "매일 아주 짧게라도 ‘오늘 만든 것’을 남깁니다. 오픈채팅 체크인·스레드에 올리고, 마감에는 공식 제출처에만 올리면 됩니다.",
+      examples: ["오늘 만든 것 3줄 + 링크", "2주 마감: 폼에 링크 1개 + 한 줄"],
     },
     {
       title: "구체적인 피드백",
       description:
-        "좋아요가 아니라 다음 행동으로 이어지는 피드백을 주고받습니다. 막연한 응원이 아니라 ‘수정 포인트’를 받습니다.",
-      examples: ["코드 리뷰", "포트폴리오/레주메 피드백", "모의 면접 피드백"],
+        "제출 시 ‘막힌 점’을 적을 수 있고, 커뮤니티·운영에서 답장을 목표로 합니다. 동료 1인 필수 한 줄 코멘트로 부담을 나눕니다.",
+      examples: ["24~48시간 내 1회 이상 답장 목표", "리뷰·코드·포트폴리오 피드백"],
     },
     {
       title: "보상과 인정",
       description:
-        "열심히 한 만큼 눈에 보이게 남겨야 계속합니다. 실행/완료/피드백 기여가 누적됩니다.",
-      examples: ["활동 점수", "연속 실행 뱃지", "리뷰 기여 뱃지"],
+        "점수보다 ‘다음 기회’로 보상합니다. 제출한 분만 2주마다 쇼케이스·페어 매칭 대상이 되고, 라운드가 쌓여 포트폴리오·타임라인이 됩니다.",
+      examples: ["2주 쇼케이스·하이라이트(동의 시)", "연속 제출 시 리뷰/피드백 페어 우선", "라운드별 누적 기록"],
     },
   ];
 
   const scenarios = [
     "오픈채팅에서 합류하고 이번 2주 빌드 목표를 정합니다",
-    "매일 ‘오늘 만든 것’ 체크인을 남깁니다 (짧게라도)",
-    "2주 마감에 링크·데모로 결과물을 제출합니다",
-    "미제출 시 soft kick — 참여 유지는 결과물 제출이 전제입니다",
+    "매일 ‘오늘 만든 것’을 채팅에 남깁니다 (짧게라도)",
+    "2주 마감에 공식 제출처(폼 등)에 링크·한 줄로 제출합니다",
+    "쇼케이스·페어·피드백으로 보상 루프를 돌고, 미제출 시 다음 라운드가 제한될 수 있습니다 (soft kick)",
     "제출·피드백 후 다음 2주 빌드로 이어집니다",
-  ];
-
-  const buildExamples = [
-    "GPT로 서비스 만들기",
-    "크롤링 자동화",
-    "작은 SaaS",
-    "사이드 프로젝트",
   ];
 
   const audience = [
@@ -66,29 +61,70 @@ export default function Home() {
 
   const enforcementPoints = [
     {
-      title: "2주마다 결과물 제출",
-      body: "마감일에 링크·데모·PR 등으로 ‘이번 2주에 만든 것’을 제출합니다.",
+      title: "2주마다 공식 제출",
+      body: "마감일에 정해진 폼(또는 노션) 한 곳에 결과물 링크·한 줄로 제출합니다. 일상 체크인은 오픈채팅, 인정되는 제출은 공식 제출처 기준입니다.",
     },
     {
       title: "미제출 시 soft kick",
-      body: "제출 없이만 계속하면 참여가 의미가 없습니다. 미제출 시 커뮤니티에서 제외(부드러운 탈락)될 수 있습니다.",
+      body: "제출이 없는 상태가 반복되면 다음 라운드 참여가 제한됩니다.",
     },
     {
       title: "결과물 없으면 의미 없는 구조",
-      body: "출석·잡담만으로는 유지하지 않습니다. 구조는 빌드와 제출이 있을 때만 작동합니다.",
+      body: "출석이나 잡담보다 결과물 제출을 우선합니다.",
+    },
+  ];
+
+  const buildDefinitionAfterCode =
+    "같은 ‘코드 빌드 명령’을 뜻하는 말이 아니라, 2주 안에 링크·데모·PR 등으로 ‘무엇을 만들었는지’를 검증할 수 있는 실행 전반을 가리킵니다.";
+
+  const submitRewardPillars = [
+    {
+      title: "공식 제출처 한 곳",
+      body: "2주 마감일에 폼·노션 등 정해진 곳에만 올리면 제출 완료입니다. 필수는 결과물 링크 1개와 한 줄 요약입니다. 선택 필드로 ‘이번에 막힌 점’을 적으면 피드백이 붙기 쉽습니다.",
+    },
+    {
+      title: "피드백이 제출을 따라옵니다",
+      body: "막힌 점을 남기면 커뮤니티·운영진이 24~48시간 안에 한 번 이상 답하는 것을 목표로 합니다. 제출 = 무료 코칭 티켓에 가깝게 쓰일 수 있게요.",
+    },
+    {
+      title: "2주마다 쇼케이스",
+      body: "제출하신 분의 결과물은 2주마다 쇼케이스 스레드·모음에 포함됩니다. 동의해 주시면 ‘이번 라운드 빌더’로 소개할 수 있습니다.",
+    },
+    {
+      title: "누적이 자산이 됩니다",
+      body: "라운드별 제출이 모이면 나만의 빌드 타임라인·노션·포트폴리오 한 페이지로 정리하기 좋습니다. 이력서에 바로 쓸 링크 묶음이 됩니다.",
+    },
+    {
+      title: "관계형 보상(페어)",
+      body: "포인트만 쌓는 구조가 아니라, 연속 제출 시 다음 2주 리뷰 페어·피드백 페어 우선 매칭 등 ‘다음 기회’로 돌아가게 설계합니다.",
+    },
+    {
+      title: "동료 한 줄 의무",
+      body: "운영만 보지 않도록, 제출물마다 동료 1인이 한 줄 코멘트를 남기는 것을 원칙으로 합니다. 서로에게 무료 리뷰어가 되는 구조입니다.",
+    },
+  ];
+
+  const buildFaqs = [
+    {
+      q: "개발·코딩만 해당하나요?",
+      a: "대표 예시는 배포된 서비스, 자동화, 확장 프로그램 등 IT 산출물입니다. 글·기획·디자인·영상도 공개 링크·문서·샘플로 제출해 피드백받을 수 있으면 같은 원칙의 빌드로 볼 수 있습니다. ‘배웠다’만이 아니라 다른 사람이 열어보고 말할 수 있는 결과가 있으면 됩니다.",
+    },
+    {
+      q: "튜토리얼만 따라 한 경우는요?",
+      a: "강의·튜토리얼 소비만으로 끝나면 빌드로 보기 어렵습니다. 그 위에 덧붙인 결과물—배포, 포크한 저장소, 수정한 데모 등—이 있어야 합니다.",
     },
   ];
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(91,114,255,0.18),_transparent_32%),linear-gradient(180deg,_#f7f7fb_0%,_#ffffff_100%)] text-slate-950">
-      <section className="mx-auto flex w-full max-w-6xl flex-col gap-16 px-6 py-8 lg:px-10 lg:py-10">
+      <section className="mx-auto flex w-full max-w-6xl flex-col gap-12 px-6 py-8 lg:px-10 lg:py-10">
         <header className="flex items-center justify-between">
           <div>
             <p className="text-sm font-semibold tracking-[0.24em] text-indigo-600">
               GUKMODA IT
             </p>
             <p className="mt-2 text-sm text-slate-500">
-              공부가 아니라 빌드(Build) 중심 커뮤니티
+              결과물 중심 IT 커뮤니티
             </p>
           </div>
           <a
@@ -104,30 +140,17 @@ export default function Home() {
         <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
           <div className="max-w-3xl">
             <span className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-4 py-1 text-sm font-medium text-indigo-700">
-              빌드(Build)로 증명하는 IT 커뮤니티
+              AI 시대, 빌드로 증명하는 커뮤니티
             </span>
             <h1 className="mt-6 text-4xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-5xl lg:text-6xl">
-              불안은 남겨두고,
+              AI 시대 생존력은
               <br />
-              빌드로 증명하세요.
+              결과물로 증명됩니다
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600 sm:text-xl">
-              이 커뮤니티는 “공부”가 아니라{" "}
-              <span className="font-semibold text-slate-800">빌드(Build)</span>가
-              중심입니다. 튜토리얼을 더 보는 대신, 링크로 남는 결과물을
-              쌓습니다. 2주마다 목표를 선언하고, 매일 짧게 기록하고, 제출·피드백으로
-              완성도를 끌어올립니다.
+              2주 목표를 정하고, 매일 짧게 빌드하고, 마감에 결과물을 제출합니다.
+              피드백으로 개선하며 다음 결과물까지 이어갑니다.
             </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {buildExamples.map((label) => (
-                <span
-                  key={label}
-                  className="rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm"
-                >
-                  {label}
-                </span>
-              ))}
-            </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <a
                 href={openChatUrl}
@@ -141,17 +164,25 @@ export default function Home() {
                 href="#enforcement"
                 className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
               >
-                강제 구조 보기
-              </a>
-              <a
-                href="#loop"
-                className="text-center text-sm font-medium text-indigo-700 underline-offset-4 hover:underline sm:text-left"
-              >
-                성장 루프 보기 →
+                운영 방식 보기
               </a>
             </div>
             <p className="mt-6 text-sm text-slate-500">
-              결과물 없으면 의미 없는 구조. 2주마다 제출하지 않으면 soft kick.
+              핵심 원칙: 2주마다 결과물 제출.
+            </p>
+            <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+              <a
+                href="#what-is-build"
+                className="font-medium text-indigo-700 underline-offset-4 hover:underline"
+              >
+                ‘빌드’ 정의
+              </a>
+              <a
+                href="#submit-rewards"
+                className="font-medium text-indigo-700 underline-offset-4 hover:underline"
+              >
+                제출·보상 운영
+              </a>
             </p>
           </div>
 
@@ -167,7 +198,7 @@ export default function Home() {
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
                   <p className="font-medium text-white">오늘 만든 것 3줄</p>
                   <p className="mt-2">
-                    로그인 플로우 정리, 핵심 기능 1개 구현, 데모 영상 30초 업로드
+                    인증 개선, 핵심 기능 1개 구현, 데모 캡처 업데이트
                   </p>
                 </div>
                 <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
@@ -177,8 +208,7 @@ export default function Home() {
                 <div className="rounded-2xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-emerald-100">
                   <p className="font-medium text-emerald-200">피드백 도착</p>
                   <p className="mt-2">
-                    첫 화면에서 가치가 더 빨리 보이게, 데모/전후 비교를
-                    추가해보세요.
+                    다음 라운드는 리뷰 페어 매칭 안내가 올라옵니다.
                   </p>
                 </div>
               </div>
@@ -225,17 +255,16 @@ export default function Home() {
             ENFORCEMENT
           </p>
           <h2 className="mt-3 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-            강제 구조 — 결과물 없으면 의미 없습니다
+            운영 방식: 결과물 제출 중심
           </h2>
           <p className="mt-4 max-w-3xl text-lg leading-8 text-slate-700">
-            좋은 의도만으론 빌드가 안 남습니다. 그래서{" "}
+            좋은 의지만으로는 결과물이 쌓이지 않습니다. 그래서{" "}
             <span className="font-semibold text-slate-900">
               2주마다 결과 제출
             </span>
             을 기본으로 하고, 미제출 시{" "}
             <span className="font-semibold text-slate-900">soft kick</span>
-            으로 운영합니다. 부담을 줄이려는 게 아니라, 모두에게 공정한 속도를
-            맞추기 위함입니다.
+            으로 운영합니다. 모두가 같은 속도로 빌드를 이어가도록 돕는 장치입니다.
           </p>
           <div className="mt-8 grid gap-4 sm:grid-cols-3">
             {enforcementPoints.map((item) => (
@@ -250,6 +279,75 @@ export default function Home() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      <section
+        id="submit-rewards"
+        className="mx-auto w-full max-w-6xl px-6 py-16 lg:px-10"
+      >
+        <div className="max-w-3xl">
+          <p className="text-sm font-semibold tracking-[0.2em] text-indigo-600">
+            SUBMIT & REWARDS
+          </p>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            제출은 한 곳으로, 보상은 루프로
+          </h2>
+          <p className="mt-4 text-lg leading-8 text-slate-600">
+            2주 주기를 유지합니다. 일상 기록은 오픈채팅에서 하고,{" "}
+            <span className="font-medium text-slate-800">
+              인정·집계되는 제출은 공식 제출처
+            </span>
+            에만 올립니다. 아래 장치들이 제출이 그냥 끝나지 않게 합니다.
+          </p>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+            {submitFormUrl ? (
+              <a
+                href={submitFormUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center justify-center rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              >
+                2주 결과물 제출 (공식 폼)
+              </a>
+            ) : null}
+            <a
+              href={openChatUrl}
+              target="_blank"
+              rel="noreferrer"
+              className={
+                submitFormUrl
+                  ? "inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+                  : "inline-flex items-center justify-center rounded-full bg-slate-950 px-6 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+              }
+            >
+              {submitFormUrl
+                ? "제출·쇼케이스 공지 보기 (오픈채팅)"
+                : "오픈채팅에서 제출처·공지 확인"}
+            </a>
+          </div>
+          {!submitFormUrl ? (
+            <p className="mt-4 text-sm text-slate-500">
+              공식 제출 폼이 정해지면 이 페이지 버튼·오픈채팅 공지에 함께
+              연결됩니다. 지금은 채팅 공지를 따라 주세요.
+            </p>
+          ) : null}
+        </div>
+
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {submitRewardPillars.map((pillar) => (
+            <article
+              key={pillar.title}
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            >
+              <h3 className="text-lg font-semibold text-slate-950">
+                {pillar.title}
+              </h3>
+              <p className="mt-3 text-sm leading-7 text-slate-600">
+                {pillar.body}
+              </p>
+            </article>
+          ))}
         </div>
       </section>
 
@@ -279,6 +377,54 @@ export default function Home() {
               <p className="text-sm text-indigo-300">0{index + 1}</p>
               <p className="mt-8 text-lg font-semibold">{step}</p>
             </div>
+          ))}
+        </div>
+      </section>
+
+      <section
+        id="what-is-build"
+        className="mx-auto w-full max-w-6xl px-6 py-12 lg:px-10"
+      >
+        <div className="max-w-3xl">
+          <p className="text-sm font-semibold tracking-[0.2em] text-indigo-600">
+            MEANING
+          </p>
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+            여기서 말하는 빌드(Build)란?
+          </h2>
+        </div>
+        <div className="mt-8 rounded-[28px] border border-indigo-200 bg-indigo-50/80 p-6 sm:p-8">
+          <p className="text-base leading-8 text-slate-800 sm:text-lg">
+            <span className="font-semibold text-slate-950">한 줄 정의.</span>{" "}
+            빌드(Build)는{" "}
+            <code className="mx-0.5 rounded bg-white/80 px-1.5 py-0.5 text-sm font-medium text-slate-800 ring-1 ring-indigo-200/80">
+              npm run build
+            </code>{" "}
+            {buildDefinitionAfterCode}
+          </p>
+        </div>
+        <div className="mt-8 space-y-3">
+          <p className="text-sm font-semibold text-slate-700">자주 묻는 질문</p>
+          {buildFaqs.map((item) => (
+            <details
+              key={item.q}
+              className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm open:shadow-md"
+            >
+              <summary className="cursor-pointer list-none text-base font-semibold text-slate-900 marker:content-none [&::-webkit-details-marker]:hidden">
+                <span className="flex items-start justify-between gap-3">
+                  <span>{item.q}</span>
+                  <span
+                    aria-hidden
+                    className="shrink-0 text-slate-400 transition group-open:rotate-180"
+                  >
+                    ▼
+                  </span>
+                </span>
+              </summary>
+              <p className="mt-4 border-t border-slate-100 pt-4 text-sm leading-7 text-slate-600">
+                {item.a}
+              </p>
+            </details>
           ))}
         </div>
       </section>
@@ -335,8 +481,8 @@ export default function Home() {
             <span className="font-medium text-slate-800">
               결과물 없으면 의미 없는 구조
             </span>
-            로 운영합니다. 2주마다 제출이 없으면 soft kick — 모두에게 빌드가
-            남도록 장치를 걸어둡니다.
+            로 운영합니다. 2주마다 제출이 없으면 soft kick이 적용되어, 빌드가
+            실제로 남는 흐름을 유지합니다.
           </p>
           <div className="mt-8 rounded-3xl bg-indigo-50 p-5 text-indigo-900">
             <p className="text-sm font-semibold">핵심 차별화 포인트</p>
@@ -380,9 +526,9 @@ export default function Home() {
                 AI에 밀릴까 불안한 사람에게 맞습니다
               </h2>
               <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-200">
-                코딩은 할 줄 아는데, “경쟁력”을 결과물로 증명하기 어려운 순간이
-                옵니다. 국모다IT는 그 불안을 ‘목표-실행-공유-피드백-완료’ 흐름으로
-                바꿔주는 커뮤니티입니다.
+                코딩은 가능하지만 결과물로 경쟁력을 보여주기 어려운 분들을 위한
+                커뮤니티입니다. 목표-실행-공유-피드백 흐름으로 막막함을 실행으로
+                바꿉니다.
               </p>
             </div>
             <div className="grid gap-3">
@@ -407,10 +553,10 @@ export default function Home() {
           지금, 첫 결과물을 시작하세요
         </h2>
         <p className="mt-6 text-lg leading-8 text-slate-600">
-          빌드 목표를 정하고, 매일 짧게 기록하고, 2주마다 제출하고, 피드백으로
-          다음 빌드로 넘기세요. 결과물이 없으면 여기서 멈춥니다.
+          목표를 정하고, 매일 짧게 빌드하고, 2주마다 제출하세요. 피드백을 반영해
+          다음 결과물까지 이어갑니다.
         </p>
-        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
           <a
             href={openChatUrl}
             target="_blank"
@@ -419,6 +565,23 @@ export default function Home() {
           >
             오픈채팅으로 합류하기
           </a>
+          {submitFormUrl ? (
+            <a
+              href={submitFormUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              2주 결과물 제출
+            </a>
+          ) : (
+            <a
+              href="#submit-rewards"
+              className="inline-flex items-center justify-center rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50"
+            >
+              제출·보상 안내
+            </a>
+          )}
           <a
             href="https://gukmodait.com/"
             target="_blank"
